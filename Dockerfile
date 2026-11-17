@@ -17,7 +17,8 @@ RUN pip install --upgrade . certbot; \
     chmod +x /usr/local/bin/app-*; \
     chmod +x /usr/local/bin/uscert-manager-*
 
-VOLUME ["/config", "/certs", "/data", "/hooks", "/secrets"]
+# /hooks is optional, mounted only when hooks are used, so it isn't declared and a removed hooks mount can't linger in a recreated container
+VOLUME ["/config", "/certs", "/data", "/secrets"]
 
 ENTRYPOINT ["app-entrypoint"]
 
