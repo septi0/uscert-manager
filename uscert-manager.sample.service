@@ -5,7 +5,7 @@ Description=UsCert-Manager
 Type=simple
 User=root
 Group=root
-ExecStart=/usr/bin/uscert-manager --log=/var/log/uscert-manager/uscert-manager.log
+ExecStart=/opt/uscert-manager/bin/uscert-manager --bin-path /opt/uscert-manager/bin --log=/var/log/uscert-manager/uscert-manager.log
 Restart=always
 RestartSec=5
 

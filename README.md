@@ -12,53 +12,27 @@
 
 ## Software requirements
 
-- python3
-- certbot
+- Python 3.9 or newer
 - openssl
+- certbot, installed with UsCert-Manager below
+
+On Debian or Ubuntu: `apt install python3-venv openssl`.
 
 ## Installation
 
-#### 1. As a package
-
 ```
-pip install --upgrade <git-repo>
-```
-
-or 
-
-```
-git clone <git-repo>
-cd <git-repo>
-python setup.py install
-```
-
-#### 2. As a standalone script
-
-```
-git clone <git-repo>
+python3 -m venv /opt/uscert-manager
+/opt/uscert-manager/bin/pip install certbot git+https://github.com/septi0/uscert-manager.git@v1.1.0
+ln -s /opt/uscert-manager/bin/uscert-manager /usr/local/bin/uscert-manager
 ```
 
 ## Usage
 
-UsCert-Manager can be used in 3 ways:
-
-#### 1. As a package (if installed globally)
-
 ```
-/usr/bin/uscert-manager <parameters>
+uscert-manager --bin-path /opt/uscert-manager/bin <parameters>
 ```
 
-#### 2. As a package (if installed in a virtualenv)
-
-```
-<path-to-venv>/bin/uscert-manager <parameters>
-```
-
-#### 3. As a standalone script
-
-```
-<git-clone-dir>/run.py <parameters>
-```
+`--bin-path` makes certbot, and the certbot plugins UsCert-Manager installs, come from the virtualenv.
 
 Check "Command line arguments" section for more information about the available parameters.
 
@@ -88,18 +62,19 @@ options:
 
 ## Configuration file
 
-For a sample configuration file see `config.sample.conf` file. Aditionally, you can copy the file to `/etc/uscert-manager/config.conf`, `/etc/opt/uscert-manager/config.conf` or `~/.config/uscert-manager/config.conf` (or where you want as long as you provide the `--config-dir` parameter) and adjust the values to your needs.
+Create `/etc/opt/uscert-manager/config.conf` from `config.sample.conf` and adjust the values to your needs. `/etc/uscert-manager/config.conf` and `~/.config/uscert-manager/config.conf` are also read, or pass another folder with `--config-dir`.
+
+## Data
+
+Certificates are kept in `/var/opt/uscert-manager/certs` and the rest of the state in `/var/opt/uscert-manager/data`, unless `--certs-dir` or `--data-dir` is given.
 
 ## Systemd service
 
-To run UsCert-Manager as a service, have it start on boot and restart on failure, create a systemd service file in `/etc/systemd/system/uscert-manager.service` and copy the content from `uscert-manager.sample.service` file, adjusting the `ExecStart` parameter based on the installation method.
-
-After that, run the following commands:
+To run UsCert-Manager as a service, have it start on boot and restart on failure, copy [uscert-manager.sample.service](uscert-manager.sample.service) to `/etc/systemd/system/uscert-manager.service`, then:
 
 ```
 systemctl daemon-reload
-systemctl enable uscert-manager.service
-systemctl start uscert-manager.service
+systemctl enable --now uscert-manager
 ```
 
 ## Disclaimer
@@ -108,4 +83,4 @@ This software is provided as is, without any warranty. Use at your own risk. The
 
 ## License
 
-This software is licensed under the GNU GPL v3 license. See the LICENSE file for more information.
+This software is licensed under the GNU GPL v3 or later. See the LICENSE file for more information.
