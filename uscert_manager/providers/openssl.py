@@ -62,7 +62,7 @@ class OpenSslProvider:
             '-keyout', key_file,
             '-out', crt_file,
             '-subj', f'/O=uscert-manager/CN={name}',
-            '-addext', 'subjectAltName=DNS:{}'.format('\,DNS:'.join(config['domains'])),
+            '-addext', 'subjectAltName=DNS:{}'.format('\\,DNS:'.join(config['domains'])),
         ]
         
         self._logger.info(f'Generating self-signed certificate for "{name}"')
