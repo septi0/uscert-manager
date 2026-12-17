@@ -3,6 +3,7 @@ import logging
 import glob
 import datetime
 import asyncio
+import signal
 import subprocess
 from configparser import ConfigParser
 from uscert_manager.store import CertsStore
@@ -275,12 +276,16 @@ class UsCertManager:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         
+        # as PID 1 in the container, SIGTERM is ignored without a handler, so docker stop and shutdown would wait for the kill
+        loop.add_signal_handler(signal.SIGTERM, self._sigterm_handler)
+        
         tasks = [
             loop.create_task(self._renew_certs_task()),
         ]
+        main = asyncio.gather(*tasks)
 
         try:
-            loop.run_until_complete(asyncio.gather(*tasks))
+            loop.run_until_complete(main)
         except (KeyboardInterrupt, SystemExit):
             self._logger.info('Received termination signal')
         except Exception as e:
@@ -290,10 +295,16 @@ class UsCertManager:
                 self._logger.info("Shutting down")
 
                 self._cancel_tasks(loop)
+                # an interrupted gather ends with its tasks' CancelledError, read it so asyncio doesn't log it as never retrieved
+                if main.done() and not main.cancelled():
+                    main.exception()
                 loop.run_until_complete(loop.shutdown_asyncgens())
             finally:
                 asyncio.set_event_loop(None)
                 loop.close()
+                
+    def _sigterm_handler(self) -> None:
+        raise SystemExit
                 
     def _cancel_tasks(self, loop: asyncio.AbstractEventLoop) -> None:
         tasks = asyncio.all_tasks(loop=loop)
